@@ -1,0 +1,14 @@
+/* static/css/projects.css */
+.progress {
+    height: 20px;
+    background-color: #f5f5f5;
+    border-radius: 4px;
+}
+
+.progress-bar {
+    transition: width 0.6s ease;
+}
+
+.table-danger {
+    background-color: #ffe6e6;
+}

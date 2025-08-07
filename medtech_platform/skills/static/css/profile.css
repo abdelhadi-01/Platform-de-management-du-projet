@@ -1,0 +1,27 @@
+/* static/css/profile.css */
+.profile-container {
+    padding: 2rem 0;
+}
+
+.profile-card {
+    margin-bottom: 2rem;
+}
+
+.profile-progress {
+    height: 20px;
+}
+
+.profile-progress-bar {
+    transition: width 0.6s ease;
+}
+
+.profile-overloaded {
+    background-color: #dc3545; /* Rouge Bootstrap */
+}
+
+.profile-normal {
+    background-color: #28a745; /* Vert Bootstrap */
+}
+.profile-progress-bar {
+    transition: width 0.6s ease;
+}

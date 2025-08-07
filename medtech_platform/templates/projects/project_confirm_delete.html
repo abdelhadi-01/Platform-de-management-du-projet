@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card border-danger">
+        <div class="card-header bg-danger text-white">
+            <h3><i class="bi bi-exclamation-triangle-fill"></i> Confirmer la suppression</h3>
+        </div>
+        <div class="card-body">
+            <h5>Êtes-vous sûr de vouloir supprimer ce projet ?</h5>
+            <div class="alert alert-warning mt-3">
+                <strong>Attention :</strong> Cette action est irréversible et supprimera également toutes les affectations associées à ce projet.
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>Détails du projet</h5>
+                    <p><strong>Nom :</strong> {{ project.name }}</p>
+                    <p><strong>Description :</strong> {{ project.description|truncatechars:100 }}</p>
+                    <p><strong>Chef de projet :</strong> 
+                        {% if project.project_manager %}
+                            {{ project.project_manager.get_full_name|default:project.project_manager.username }}
+                        {% else %}
+                            Non assigné
+                        {% endif %}
+                    </p>
+                    <p><strong>Membres assignés :</strong> {{ project.assignments.count }}</p>
+                </div>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'project_detail' project.pk %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Annuler
+                    </a>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash-fill"></i> Confirmer la suppression
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

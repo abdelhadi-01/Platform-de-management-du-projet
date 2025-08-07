@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Mes Tâches - {{ project.name }}</h2>
+    
+    <div class="alert alert-info mb-4">
+        Vous avez <strong>{{ report.0.total_hours }}h</strong> de tâches assignées
+    </div>
+
+    <div class="task-list">
+        {% for task in report.0.tasks %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{{ task.name }}</h5>
+                <p class="card-text">
+                    <span class="badge bg-{% if task.status == 3 %}success{% else %}warning{% endif %}">
+                        {{ task.get_status_display }}
+                    </span>
+                    - Estimation: {{ task.estimated_hours }}h
+                </p>
+                
+                {% if task.status != 3 %}
+                <form method="post" action="{% url 'projects:update_task_status' project.pk task.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="3">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Valider
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

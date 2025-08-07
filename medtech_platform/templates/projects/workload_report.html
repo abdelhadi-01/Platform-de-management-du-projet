@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Messages d'erreur/succès -->
+    {% if messages %}
+    <div class="mb-4">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <h2>Rapport de charge - {{ project.name }}</h2>
+    <a href="{% url 'project_detail' project.id %}" class="btn btn-primary">
+        Retour au projet
+    </a>
+    <p class="text-muted">La periode : {{ week_start|date:"d/m/Y" }} - {{ week_end|date:"d/m/Y" }}</p>
+
+    <!-- Bouton pour ajouter des tâches -->
+    {% if request.user.is_superuser or request.user == project.project_manager %}
+    <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+        <i class="fas fa-plus"></i> Ajouter une tâche
+    </button>
+    {% endif %}
+
+    <!-- Tableau des collaborateurs -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Charge des collaborateurs</h5>
+            {% if overloaded_count > 0 %}
+            <span class="badge bg-danger">{{ overloaded_count }} surchargé(s)</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Collaborateur</th>
+                            <th>Disponibilité (h/sem)</th>
+                            <th>Heures prévues</th>
+                            <th>Progression tâches</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for collaborator in collaborators %}
+                        <tr class="{% if collaborator.overloaded %}table-warning{% endif %}">
+                            <td>
+                                <a href="{% url 'projects:collaborator_detail' project.id collaborator.id %}">
+                                    {{ collaborator.get_full_name|default:collaborator.username }}
+                                </a>
+                            </td>
+                            <td>{{ collaborator.weekly_availability }}</td>
+                            <td>{{ collaborator.total_hours|default:0|floatformat:1 }}</td>
+                            <td>
+                                {% if collaborator.total_hours %}
+                                    {% widthratio collaborator.completed_hours|default:0 collaborator.total_hours 100 as progress %}
+                                    <div class="progress" style="height: 25px;">
+                                        <div class="progress-bar bg-info" 
+                                            role="progressbar" 
+                                            style="width: {{ progress }}%;"
+                                            aria-valuenow="{{ progress }}" 
+                                            aria-valuemin="0" 
+                                            aria-valuemax="100">
+                                            {{ progress }}%
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">Aucune tâche</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if collaborator.overloaded %}
+                                    <span class="badge bg-danger">Surchargé</span>
+                                {% else %}
+                                    <span class="badge bg-success">OK</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    
+    
+</div>
+
+<!-- Modal pour ajouter une tâche -->
+{% if request.user.is_superuser or request.user == project.project_manager %}
+<div class="modal fade" id="addTaskModal" tabindex="-1" aria-labelledby="addTaskModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addTaskModalLabel">Ajouter une tâche</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'projects:add_task' project.id %}" id="taskForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="collaborator" class="form-label">Collaborateur *</label>
+                        <select class="form-select" id="collaborator" name="collaborator" required>
+                            <option value="">Sélectionner un collaborateur</option>
+                            {% for collaborator in project.collaborators.all %}
+                            <option value="{{ collaborator.id }}">{{ collaborator.get_full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="task_name" class="form-label">Nom de la tâche *</label>
+                        <input type="text" class="form-control" id="task_name" name="task_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="task_hours" class="form-label">Heures estimées *</label>
+                        <input type="number" step="0.5" min="0.5" class="form-control" id="task_hours" name="task_hours" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="deadline" class="form-label">Date d'échéance *</label>
+                        <input type="date" class="form-control" id="deadline" name="deadline" 
+                               min="{{ project.start_date|date:'Y-m-d' }}"
+                               {% if project.end_date %}max="{{ project.end_date|date:'Y-m-d' }}"{% endif %}
+                               required>
+                        <small class="text-muted">
+                            Projet: du {{ project.start_date|date:"d/m/Y" }} 
+                            {% if project.end_date %}au {{ project.end_date|date:"d/m/Y" }}{% endif %}
+                        </small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Pré-remplir la date avec aujourd'hui par défaut
+    const deadlineField = document.getElementById('deadline');
+    if (deadlineField) {
+        const today = new Date().toISOString().split('T')[0];
+        deadlineField.value = today;
+    }
+    
+    // Validation côté client
+    const taskForm = document.getElementById('taskForm');
+    if (taskForm) {
+        taskForm.addEventListener('submit', function(e) {
+            const deadline = new Date(deadlineField.value);
+            const projectEnd = new Date('{{ project.end_date|date:"Y-m-d" }}');
+            
+            if (deadline > projectEnd) {
+                e.preventDefault();
+                alert('La date sélectionnée dépasse la date de fin du projet');
+                return false;
+            }
+            
+            // Vous pourriez ajouter ici une vérification AJAX pour savoir si le collaborateur a déjà une tâche ce jour-là
+            // Ceci nécessiterait une vue API supplémentaire
+        });
+    }
+});
+</script>
+{% endblock %}

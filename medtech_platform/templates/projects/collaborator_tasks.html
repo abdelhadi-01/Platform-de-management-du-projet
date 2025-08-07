@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+  <h3>Mes tâches pour {{ project.name }}</h3>
+  
+  <ul class="list-group">
+    {% for task in tasks %}
+    <li class="list-group-item">
+      <div class="d-flex justify-content-between">
+        <span>
+          {{ task.name }} ({{ task.estimated_hours }}h)
+          <span class="badge bg-{{ task.get_status_color }}">
+            {{ task.get_status_display }}
+          </span>
+        </span>
+        <a href="{% url 'validate_task' task.id %}" class="btn btn-sm btn-success">
+          Valider
+        </a>
+      </div>
+    </li>
+    {% empty %}
+    <li class="list-group-item">Aucune tâche assignée</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

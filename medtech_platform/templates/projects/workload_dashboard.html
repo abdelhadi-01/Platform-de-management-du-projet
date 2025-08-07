@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Plan de Charge</h2>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs">
+                <li class="nav-item">
+                    <a class="nav-link {% if view_mode == 'list' %}active{% endif %}" 
+                       href="?view=list">Liste</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if view_mode == 'chart' %}active{% endif %}" 
+                       href="?view=chart">Graphiques</a>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="card-body">
+            {% if view_mode == 'list' %}
+                {% include "projects/partials/workload_list.html" %}
+            {% else %}
+                {% include "projects/partials/workload_charts.html" %}
+            {% endif %}
+        </div>
+        
+        <div class="card-footer text-end">
+            <div class="btn-group">
+                <a href="{% url 'projects:export_workload' format='pdf' %}" 
+                   class="btn btn-outline-danger">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </a>
+                <a href="{% url 'projects:export_workload' format='excel' %}" 
+                   class="btn btn-outline-success">
+                    <i class="fas fa-file-excel"></i> Export Excel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

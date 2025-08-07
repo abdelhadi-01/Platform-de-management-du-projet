@@ -1,0 +1,75 @@
+<!-- projects/templates/projects/admin_ended_projects.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Projets Terminés</h2>
+        <a href="{% url 'project_list' %}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> Retour aux projets
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            {% if ended_projects %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nom</th>
+                            <th>Manager</th>
+                            <th>Date de fin</th>
+                            <th>Jours écoulés</th>
+                            <th>Collaborateurs</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for project in ended_projects %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'project_detail' project.pk %}">
+                                    {{ project.name }}
+                                </a>
+                            </td>
+                            <td>{{ project.project_manager.get_full_name }}</td>
+                            <td>{{ project.end_date|date:"d/m/Y" }}</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ today|timeuntil:project.end_date }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">
+                                    {{ project.collaborators.count }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'project_update' project.pk %}" 
+                                       class="btn btn-outline-warning"
+                                       title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'project_delete' project.pk %}" 
+                                       class="btn btn-outline-danger"
+                                       title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Aucun projet terminé trouvé.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

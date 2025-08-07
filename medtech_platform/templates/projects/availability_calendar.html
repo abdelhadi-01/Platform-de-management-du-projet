@@ -1,0 +1,600 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calendrier des Disponibilités{% endblock %}
+
+{% block content %}
+<div class="container-fluid calendar-container">
+    <!-- Header Section -->
+    <header class="calendar-header mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <a href="{% url 'projects:project_calendar' %}" class="btn btn-outline-secondary me-3" 
+                   title="Retour au calendrier" aria-label="Retour">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <h1 class="calendar-title mb-0">
+                    <i class="bi bi-calendar-check me-2"></i>Calendrier des Disponibilités
+                </h1>
+            </div>
+            <div class="d-flex">
+                <a href="?month={{ current_month }}" class="btn btn-outline-primary me-2">
+                    <i class="bi bi-calendar-month"></i> Mois actuel
+                </a>
+               
+            </div>
+        </div>
+    </header>
+
+    <div class="row">
+        <!-- Main Calendar Section -->
+        <main class="col-lg-9 calendar-main">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2 class="h5 mb-0">{{ month_name }}</h2>
+                        <div class="btn-group" role="group">
+                            <a href="?month={{ prev_month }}{% if selected_user %}&user={{ selected_user }}{% endif %}" 
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                            <a href="?month={{ next_month }}{% if selected_user %}&user={{ selected_user }}{% endif %}" 
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-3">
+                    <div id="availability-calendar"></div>
+                </div>
+            </div>
+            
+            <!-- Legend Section -->
+            
+        </main>
+
+        <!-- Sidebar Section -->
+        <aside class="col-lg-3 calendar-sidebar">
+            <div class="card shadow-sm sticky-top">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2 class="h5 mb-0">
+                            <i class="bi bi-people-fill me-2"></i>Ressources
+                        </h2>
+                        <span class="badge bg-light text-primary">
+                            {{ users|length }} membre{{ users|length|pluralize }}
+                        </span>
+                    </div>
+                </div>
+                
+                {% if can_filter_users %}
+                <div class="card-body border-bottom">
+                    <div class="mb-3">
+                        <label for="user-search" class="form-label small text-muted">Rechercher</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" id="user-search" class="form-control" 
+                                   placeholder="Nom, rôle...">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="role-filter" class="form-label small text-muted">Filtrer par rôle</label>
+                        <div class="d-flex gap-2">
+                            <select id="role-filter" class="form-select flex-grow-1">
+                                <option value="">Tous les rôles</option>
+                                <option value="COLLABORATOR">Collaborateurs</option>
+                                <option value="PROJECT_MANAGER">Chefs de projet</option>
+                            </select>
+                            
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="list-group list-group-flush user-list">
+                    {% if can_filter_users %}
+                    <a href="?month={{ current_month }}" 
+                       class="list-group-item list-group-item-action py-3 {% if not selected_user %}active{% endif %}">
+                        <div class="d-flex align-items-center">
+                            <span class="user-color-badge me-3 bg-secondary"></span>
+                            <div>
+                                <div class="fw-medium">Tous les utilisateurs</div>
+                                <small class="text-muted">Afficher toutes les ressources</small>
+                            </div>
+                        </div>
+                    </a>
+                    {% endif %}
+                    
+                    {% for user in users %}
+                    <a href="?month={{ current_month }}&user={{ user.id }}" 
+                       class="list-group-item list-group-item-action py-3 {% if selected_user == user.id|stringformat:'s' %}active{% endif %}"
+                       data-user-id="{{ user.id }}" data-role="{{ user.role }}">
+                        <div class="d-flex align-items-center">
+                            <span class="user-color-badge me-3" 
+                                  style="background-color: {{ user.calendar_color }}"></span>
+                            <div>
+                                <div class="fw-medium">{{ user.get_full_name|default:user.username }}</div>
+                                <small class="text-muted">
+                                    {% if user.role == 'COLLABORATOR' %}
+                                    <i class="bi bi-person me-1"></i>Collaborateur
+                                    {% else %}
+                                    <i class="bi bi-star-fill me-1"></i>Chef de projet
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- JavaScript Dependencies -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/locales/fr.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize calendar
+    const calendar = initCalendar();
+    
+    // Initialize sidebar functionality
+    initSidebar();
+    
+    // Print functionality
+    document.getElementById('print-calendar').addEventListener('click', function() {
+        window.print();
+    });
+
+    /**
+     * Initialize FullCalendar with custom configuration
+     */
+    function initCalendar() {
+        try {
+            const calendarEl = document.getElementById('availability-calendar');
+            if (!calendarEl) {
+                throw new Error('Calendar element not found');
+            }
+
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                locale: 'fr',
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                height: 'auto',
+                aspectRatio: 1.5,
+                events: {{ events_json|safe }},
+                eventClick: function(info) {
+                    if (info.event.url) {
+                        window.location.href = info.event.url;
+                    }
+                },
+                eventDidMount: function(info) {
+                    customizeEventAppearance(info);
+                    addEventTooltip(info);
+                    displayProjectTeam(info); // Nouvelle fonction pour afficher l'équipe
+                },
+                datesSet: function(info) {
+                    updateMonthInHeader(info.view.currentStart);
+                }
+            });
+
+            calendar.render();
+            return calendar;
+        } catch (error) {
+            console.error('Calendar initialization error:', error);
+            showErrorToast('Erreur lors du chargement du calendrier');
+        }
+    }
+
+    /**
+     * Display project manager and members directly on calendar events
+     */
+    function displayProjectTeam(info) {
+        const { event } = info;
+        const props = event.extendedProps || {};
+        
+        if (props.type !== 'project') return;
+        
+        // Créer un élément pour afficher les informations de l'équipe
+        const teamInfo = document.createElement('div');
+        teamInfo.className = 'fc-event-team';
+        
+        // Ajouter le manager
+        if (props.manager) {
+            const managerEl = document.createElement('div');
+            managerEl.className = 'fc-event-manager';
+            managerEl.innerHTML = `<i class="bi bi-person-fill-gear"></i> ${props.manager}`;
+            teamInfo.appendChild(managerEl);
+        }
+        
+        // Ajouter les membres si disponibles
+        if (props.assigned_users && props.assigned_users.length > 0) {
+            const membersEl = document.createElement('div');
+            membersEl.className = 'fc-event-members';
+            
+            const membersCount = props.assigned_users.length;
+            const membersText = membersCount === 1 ? '1 membre' : `${membersCount} membres`;
+            
+            membersEl.innerHTML = `<i class="bi bi-people-fill"></i> ${membersText}`;
+            teamInfo.appendChild(membersEl);
+        }
+        
+        // Ajouter au DOM
+        info.el.appendChild(teamInfo);
+    }
+
+    /**
+     * Customize event appearance based on type and status
+     */
+    function customizeEventAppearance(info) {
+        const { event } = info;
+        const el = info.el;
+        const props = event.extendedProps || {};
+        
+        // Base styling
+        el.style.borderLeft = `4px solid ${event.backgroundColor}`;
+        el.style.borderRadius = '4px';
+        el.style.padding = '8px';
+        el.style.display = 'flex';
+        el.style.flexDirection = 'column';
+        el.style.gap = '4px';
+        
+        // Project specific styling
+        if (props.type === 'project') {
+            el.style.fontWeight = '500';
+            el.style.borderLeftStyle = 'solid';
+            el.style.minHeight = '60px'; // Plus d'espace pour les infos
+        }
+        
+        // Task specific styling
+        if (props.type === 'task') {
+            el.style.borderLeftStyle = 'dashed';
+            
+            // Overdue tasks
+            const now = new Date();
+            const end = event.end || event.start;
+            if (end < now && props.status_code !== 3) { // 3 = completed
+                el.style.borderLeftStyle = 'dotted';
+                el.style.opacity = '0.9';
+            }
+        }
+    }
+
+    /**
+     * Add Bootstrap tooltip to calendar events
+     */
+    function addEventTooltip(info) {
+        const { event } = info;
+        const props = event.extendedProps || {};
+        
+        if (!window.jQuery) return;
+        
+        const content = generateTooltipContent(event);
+        $(info.el).tooltip({
+            title: content,
+            html: true,
+            placement: 'top',
+            container: 'body',
+            trigger: 'hover'
+        });
+    }
+
+    /**
+     * Generate HTML content for event tooltips
+     */
+    function generateTooltipContent(event) {
+        const props = event.extendedProps || {};
+        let content = '';
+        
+        switch(props.type) {
+            case 'project':
+                // Liste détaillée des membres dans le tooltip
+                const membersList = props.assigned_users && props.assigned_users.length > 0 
+                    ? props.assigned_users.map(u => `• ${u.name}`).join('<br>')
+                    : 'Aucun membre assigné';
+                
+                content = `
+                    <div class="tooltip-project">
+                        <div class="fw-bold mb-2">${event.title}</div>
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="bi bi-person-badge me-2"></i>
+                            <span>Manager: ${props.manager || 'Non spécifié'}</span>
+                        </div>
+                        <div class="d-flex align-items-start mb-1">
+                            <i class="bi bi-people me-2 mt-1"></i>
+                            <div>
+                                <div class="mb-1">Membres (${props.assigned_users?.length || 0}):</div>
+                                <div class="small">${membersList}</div>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            <i class="bi bi-calendar me-2"></i>
+                            ${formatDateRange(event.start, event.end)}
+                        </div>
+                    </div>
+                `;
+                break;
+                
+            case 'task':
+                content = `
+                    <div class="tooltip-task">
+                        <div class="fw-bold mb-2">${event.title.split(':').pop()?.trim() || event.title}</div>
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="bi bi-folder me-2"></i>
+                            <span>Projet: ${props.project || 'Non spécifié'}</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="bi bi-person me-2"></i>
+                            <span>Assigné à: ${props.assigned_to || 'Non assigné'}</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-1">
+                            <i class="bi bi-clock me-2"></i>
+                            <span>Charge: ${props.hours || '?'}h</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <span>Statut: ${props.status || 'Non spécifié'}</span>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            <i class="bi bi-calendar me-2"></i>
+                            ${formatDate(event.start)}
+                        </div>
+                    </div>
+                `;
+                break;
+                
+            default:
+                content = event.title;
+        }
+        
+        return content;
+    }
+
+    // ... (le reste des fonctions reste inchangé)
+    function initSidebar() {
+        // User search functionality
+        $('#user-search').on('input', function() {
+            filterUserList();
+        });
+        
+        // Role filter functionality
+        $('#role-filter').on('change', function() {
+            filterUserList();
+        });
+        
+        // Reset filters
+        $('#reset-filters').on('click', function() {
+            $('#user-search').val('');
+            $('#role-filter').val('');
+            filterUserList();
+        });
+        
+        // Scroll to selected user
+        {% if selected_user %}
+        scrollToSelectedUser();
+        {% endif %}
+    }
+
+    function filterUserList() {
+        const searchText = $('#user-search').val().toLowerCase();
+        const roleFilter = $('#role-filter').val();
+        
+        $('.user-list a[data-user-id]').each(function() {
+            const $item = $(this);
+            const userText = $item.text().toLowerCase();
+            const userRole = $item.data('role');
+            
+            const nameMatch = !searchText || userText.includes(searchText);
+            const roleMatch = !roleFilter || userRole === roleFilter;
+            
+            $item.toggle(nameMatch && roleMatch);
+        });
+    }
+
+    function scrollToSelectedUser() {
+        const $selected = $('.user-list a.active');
+        if ($selected.length) {
+            $('.user-list').animate({
+                scrollTop: $selected.offset().top - $('.user-list').offset().top + $('.user-list').scrollTop() - 20
+            }, 300);
+        }
+    }
+
+    function formatDateRange(start, end) {
+        if (!start) return '';
+        
+        const startStr = start.toLocaleDateString('fr-FR');
+        if (!end) return `À partir du ${startStr}`;
+        
+        const endStr = end.toLocaleDateString('fr-FR');
+        return `Du ${startStr} au ${endStr}`;
+    }
+
+    function formatDate(date) {
+        if (!date) return '';
+        return date.toLocaleDateString('fr-FR', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+    }
+
+    function updateMonthInHeader(date) {
+        const monthName = date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+        document.querySelector('.calendar-title').textContent = `Calendrier - ${monthName}`;
+    }
+
+    function showErrorToast(message) {
+        // Implémentez un système de notification toast ici
+        alert(message);
+    }
+});
+</script>
+
+<style>
+    /* Style pour les informations d'équipe dans les événements */
+.fc-event-team {
+    font-size: 0.8em;
+    margin-top: 4px;
+    color: #555;
+}
+
+.fc-event-manager {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.fc-event-members {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Amélioration de l'affichage des événements */
+.fc-event {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.fc-event-title {
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+/* Style pour les tooltips */
+.tooltip-project .bi, 
+.tooltip-task .bi {
+    width: 16px;
+    text-align: center;
+}
+
+.tooltip-project .small {
+    font-size: 0.85em;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .fc-event-team {
+        display: none;
+    }
+    
+    .fc-event {
+        min-height: auto !important;
+        padding: 2px 4px !important;
+    }
+}
+/* Main Layout */
+.calendar-container {
+    padding: 1.5rem;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.calendar-header {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #eee;
+}
+
+.calendar-title {
+    font-weight: 600;
+    color: #333;
+}
+
+/* Calendar Styles */
+#availability-calendar {
+    min-height: 600px;
+    background-color: white;
+}
+
+.fc-event {
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.fc-event:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Sidebar Styles */
+.calendar-sidebar {
+    position: relative;
+}
+
+.user-list {
+    max-height: calc(100vh - 250px);
+    overflow-y: auto;
+}
+
+.user-color-badge {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.list-group-item.active {
+    border-left: 3px solid var(--bs-primary);
+}
+
+/* Legend Styles */
+.legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+/* Tooltip Styles */
+.tooltip-project, .tooltip-task {
+    max-width: 250px;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 992px) {
+    .calendar-main {
+        margin-bottom: 1.5rem;
+    }
+    
+    .calendar-sidebar .card {
+        position: static !important;
+    }
+    
+    #availability-calendar {
+        min-height: 400px;
+    }
+}
+
+@media print {
+    .calendar-sidebar, .calendar-header .btn {
+        display: none !important;
+    }
+    
+    .calendar-main {
+        width: 100% !important;
+    }
+    
+    #availability-calendar {
+        height: 100vh !important;
+    }
+}
+</style>
+{% endblock %}

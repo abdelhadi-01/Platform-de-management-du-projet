@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Dashboard - {{ project.name }}</h2>
+    
+    
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Collaborateur</th>
+                <th>Avancement</th>
+                <th>Charge</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in report %}
+            <tr class="{% if item.total_hours > threshold %}table-warning{% endif %}">
+                <td>{{ item.collaborator.get_full_name }}</td>
+                <td>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar" 
+                             style="width: {{ item.completion_rate }}%;
+                                    background-color: {% if item.completion_rate < 50 %}#dc3545{% else %}#28a745{% endif %}">
+                            {{ item.completion_rate }}%
+                        </div>
+                    </div>
+                </td>
+                <td>{{ item.total_hours }}h </td>
+                <td>
+                    <a href="{% url 'projects:collab_detail' project.pk item.collaborator.pk %}" 
+                       class="btn btn-sm btn-info">
+                        Détails
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if is_manager %}
+    <div class="mt-4">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+            <i class="fas fa-plus-circle"></i> Ajouter une tâche
+        </button>
+    </div>
+
+    <!-- Modal d'ajout -->
+    <div class="modal fade" id="addTaskModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Nouvelle Tâche</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" action="{% url 'projects:workload_report' project.pk %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Collaborateur</label>
+                            <select name="collaborator" class="form-select" required>
+                                {% for collab in collaborators %}
+                                <option value="{{ collab.pk }}">{{ collab.get_full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nom de la tâche</label>
+                            <input type="text" name="task_name" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Heures estimées</label>
+                            <input type="number" name="hours" class="form-control" min="1" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" name="add_task" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

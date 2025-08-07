@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+    <!-- Favicon -->
+    <link rel="icon" href="" type="image/webp">
+    <!-- Bootstrap optimisé -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Police Google premium -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icônes premium -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css">
+    {% load static %}
+    <style>
+        :root {
+            --primary-dark: #0c5c8a;
+            --primary-main: #004D74;
+            --primary-light: #006494;
+            --accent-blue: #0582CA;
+            --accent-teal: #00A6FB;
+            --light-bg: #f8fcfe;
+            --dark-text: #1A2E35;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --error: #F44336;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Navigation premium */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-main));
+            box-shadow: 0 4px 30px rgba(0, 53, 84, 0.15);
+            padding: 0.8rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-brand img {
+            height: 80px;
+            margin-right: 30px;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .navbar-brand:hover img {
+            transform: scale(1.50);
+        }
+
+        .nav-item {
+            margin: 0 4px;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            padding: 10px 18px !important;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-link i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 3px;
+            background: var(--accent-teal);
+            border-radius: 3px;
+        }
+
+        /* Contenu principal */
+        .main-container {
+            flex: 1;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 77, 116, 0.08);
+            margin: 2rem auto;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 180, 216, 0.1);
+        }
+
+        .main-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--accent-teal), var(--accent-blue));
+        }
+
+        /* Alertes premium */
+        .alert {
+            border-radius: 10px;
+            border-left: 4px solid;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .alert-success {
+            border-left-color: var(--success);
+            background-color: rgba(76, 175, 80, 0.08);
+        }
+
+        .alert-info {
+            border-left-color: var(--accent-blue);
+            background-color: rgba(0, 180, 216, 0.08);
+        }
+
+        /* Boutons premium */
+        .btn {
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            padding: 0.6rem 1.25rem;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-main);
+            border-color: var(--primary-main);
+            box-shadow: 0 4px 12px rgba(0, 77, 116, 0.2);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-light);
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 77, 116, 0.3);
+        }
+
+        .btn-outline-light {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: white;
+        }
+
+        /* Footer premium */
+        footer {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-main));
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: auto;
+        }
+
+        .footer-logo {
+            width: 140px;
+            margin-bottom: 1.5rem;
+            filter: brightness(0) invert(1);
+            opacity: 0.9;
+        }
+
+        .footer-links h5 {
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .footer-links h5::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--accent-teal);
+        }
+
+        .footer-links ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .social-icons a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            margin-right: 12px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            background: var(--accent-teal);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 1.5rem;
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <img src="{% static 'images/Omnishore-1-300x150.png' %}" alt="MedTech Pro Logo" class="img-fluid">
+                <span class="d-none d-lg-inline"></span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="mainNav">
+    <ul class="navbar-nav mx-auto">
+        {% if user.is_authenticated %}
+        <li class="nav-item">
+            <a class="nav-link {% if request.path == '/projects/' %}active{% endif %}" href="{% url 'project_list' %}">
+                <i class="bi bi-clipboard2-check"></i> Projets
+            </a>
+        </li>
+        {% if user.is_superuser %}
+        <li class="nav-item">
+            <a class="nav-link {% if request.path == '/projects/create/' %}active{% endif %}" href="{% url 'project_create' %}">
+                <i class="bi bi-plus-square"></i> Nouveau Projet
+            </a>
+        </li>
+        {% endif %}
+        <li class="nav-item">
+            <a class="nav-link {% if request.path == '/workload/' %}active{% endif %}" href="{% url 'workload' %}">
+                <i class="bi bi-graph-up-arrow"></i> Charge de Travail
+            </a>
+        </li>
+         
+        {% endif %}
+    </ul>
+    
+    <ul class="navbar-nav">
+        {% if user.is_authenticated %}
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                <i class="bi bi-person-circle me-2"></i>
+                <span>{{ user.username }}</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg">
+                <li><a class="dropdown-item" href="{% url 'profile' %}">
+                    <i class="bi bi-person-gear me-2"></i> Mon Profil
+                </a></li>
+                
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{% url 'logout' %}">
+                    <i class="bi bi-box-arrow-right me-2"></i> Déconnexion
+                </a></li>
+            </ul>
+        </li>
+        {% else %}
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'login' %}">
+                <i class="bi bi-box-arrow-in-right"></i> Connexion
+            </a>
+        </li>
+        <li class="nav-item ms-2 d-none d-lg-block">
+            <a class="btn btn-outline-light rounded-pill px-3" href="{% url 'register' %}">
+                <i class="bi bi-person-plus"></i> S'inscrire
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</div>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <main class="main-container container">
+        {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                <div class="d-flex align-items-center">
+                    <i class="fas 
+                        {% if message.tags == 'success' %}fa-check-circle text-success
+                        {% elif message.tags == 'error' %}fa-exclamation-triangle text-danger
+                        {% else %}fa-info-circle text-info{% endif %} me-3"></i>
+                    <div>
+                        <h6 class="mb-0 fw-bold">
+                            {% if message.tags == 'success' %}Succès
+                            {% elif message.tags == 'error' %}Erreur
+                            {% else %}Information{% endif %}
+                        </h6>
+                        <span class="d-block">{{ message }}</span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <img src="{% static 'images/medtech-logo-white.webp' %}" alt="MedTech Pro" class="footer-logo">
+                    <p class="mb-4">La plateforme  intelligente pour une gestion optimisée des projets et ressources.</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                    <div class="footer-links">
+                        <h5>Navigation</h5>
+                        <ul>
+                            <li><a href="{% url 'home' %}">Accueil</a></li>
+                            <li><a href="{% url 'project_list' %}">Projets</a></li>
+                            <li><a href="{% url 'workload' %}">Planification</a></li>
+                            <li><a href="#">Analytics</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                    <div class="footer-links">
+                        <h5>Entreprise</h5>
+                        <ul>
+                            <li><a href="#">À propos</a></li>
+                            <li><a href="#">Équipe</a></li>
+                            <li><a href="#">Carrières</a></li>
+                            <li><a href="#">Blog</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-4">
+                    <div class="footer-links">
+                        <h5>Contact</h5>
+                        <ul>
+                            <li><i class="fas fa-map-marker-alt me-2"></i> 9 Rue Sidi Maarouf, Maroc</li>
+                            <li><i class="fas fa-phone me-2"></i> +212 5 88 96 34 12 </li>
+                            <li><i class="fas fa-envelope me-2"></i> contact@omnishore.ma</li>
+                            <li><i class="fas fa-clock me-2"></i> Lun-Ven: 9h-18h</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-12 text-center copyright">
+                    <p class="mb-0">© 2025 MedTech Pro. Tous droits réservés. | <a href="#" class="text-white-50">Confidentialité</a> | <a href="#" class="text-white-50">Conditions</a> | <a href="#" class="text-white-50">Mentions légales</a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    {% block scripts %}{% endblock %}
+    
+    <script>
+        // Animation au scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                link.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

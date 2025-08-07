@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <a href="{% url 'home' %}" class="btn btn-outline-secondary me-3" title="Retour au home">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Calendrier des Projets</h1>
+        <div>
+            
+            <a href="{% url 'projects:availability_calendar' %}" class="btn btn-info me-2">
+                <i class="bi bi-people-fill"></i> Disponibilités
+            </a>
+        
+        </div>
+    </div>
+<div>
+ 
+        <a href="?month={{ prev_month }}" class="btn btn-outline-secondary">
+                <i class="bi bi-chevron-left"></i> Mois précédent
+            </a>
+            <span class="mx-3 h4">{{ month_name }}</span>
+            <a href="?month={{ next_month }}" class="btn btn-outline-secondary">
+                Mois suivant <i class="bi bi-chevron-right"></i>
+            </a>
+            
+</div>
+    <!-- Le reste de votre template reste inchangé -->
+    <div class="row">
+        <div class="col-md-8">
+            {{ calendar_html|safe }}
+            
+        
+        
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/locales/fr.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const calendarEl = document.getElementById('full-calendar');
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        locale: 'fr',
+        initialView: 'dayGridMonth',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        events: {{ events_json|safe }},
+        eventClick: function(info) {
+            if (info.event.url) {
+                window.location.href = info.event.url;
+            }
+        }
+    });
+    calendar.render();
+
+    // Gestion du formulaire de filtre
+    document.getElementById('filter-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        const params = new URLSearchParams(formData);
+        window.location.search = params.toString();
+    });
+});
+</script>
+
+<style>
+#full-calendar {
+    min-height: 600px;
+}
+.fc-event {
+    cursor: pointer;
+    font-size: 0.85em;
+    padding: 2px 5px;
+}
+</style>
+{% endblock %}

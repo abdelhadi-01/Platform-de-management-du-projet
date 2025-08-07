@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card">
+        <div class="card-header bg-primary text-white d-flex justify-content-between">
+            <h5>Discussion du projet: {{ project.name }}</h5>
+            <span class="badge bg-light text-dark">
+                {{ project.collaborators.count }} membres
+            </span>
+        </div>
+        
+        <div class="card-body chat-container" style="height: 60vh; overflow-y: auto;">
+            {% for message in messages %}
+            <div class="mb-3 {% if message.sender == request.user %}text-end{% endif %}">
+                <div class="d-flex align-items-center {% if message.sender != request.user %}justify-content-start{% else %}justify-content-end{% endif %}">
+                    {% if message.sender != request.user %}
+                    <img src="{{ message.sender.profile.image.url }}" 
+                         class="rounded-circle me-2" width="32" height="32">
+                    {% endif %}
+                    <div class="message-bubble {% if message.sender == request.user %}bg-primary text-white{% else %}bg-light{% endif %}">
+                        <small class="d-block fw-bold">
+                            {{ message.sender.get_full_name }}
+                            <span class="text-muted ms-2">{{ message.timestamp|date:"H:i" }}</span>
+                        </small>
+                        <p class="mb-0">{{ message.content }}</p>
+                    </div>
+                </div>
+                {% if message.sender != request.user and request.user not in message.read_by.all %}
+                <small class="text-muted">Non lu</small>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="card-footer">
+            <form id="chatForm" class="d-flex">
+                {% csrf_token %}
+                <input type="text" class="form-control" id="messageInput" 
+                       placeholder="Écrivez votre message..." required>
+                <button type="submit" class="btn btn-primary ms-2">
+                    <i class="bi bi-send"></i> Envoyer
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatContainer = document.querySelector('.chat-container');
+    const form = document.getElementById('chatForm');
+    const messageInput = document.getElementById('messageInput');
+    
+    // Auto-scroll vers le bas
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+    
+    // Envoi de message via AJAX
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const content = messageInput.value.trim();
+        
+        if (content) {
+            fetch(window.location.href, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `content=${encodeURIComponent(content)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Ajouter le nouveau message
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'mb-3 text-end';
+                    messageDiv.innerHTML = `
+                        <div class="d-flex align-items-center justify-content-end">
+                            <div class="message-bubble bg-primary text-white">
+                                <small class="d-block fw-bold">
+                                    Vous <span class="text-white-50 ms-2">${data.message.timestamp}</span>
+                                </small>
+                                <p class="mb-0">${data.message.content}</p>
+                            </div>
+                        </div>`;
+                    chatContainer.appendChild(messageDiv);
+                    messageInput.value = '';
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+            });
+        }
+    });
+    
+    // Marquer comme lu (simplifié)
+    document.querySelectorAll('.message-bubble').forEach(bubble => {
+        if (!bubble.classList.contains('bg-primary')) {
+            const messageId = bubble.closest('.mb-3').dataset.messageId;
+            fetch(`/messages/${messageId}/mark-read/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h3>
+                {% if form.instance.pk %}
+                    <i class="bi bi-pencil-square"></i> Modifier l'affectation
+                {% else %}
+                    <i class="bi bi-plus-circle"></i> Nouvelle affectation
+                {% endif %}
+            </h3>
+        </div>
+        <div class="card-body">
+            <form method="post" id="assignment-form">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form.user|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.weekly_hours|as_crispy_field }}
+                    </div>
+                </div>
+                
+                <div class="row mt-2">
+                    <div class="col-md-12">
+                        {{ form.role_in_project|as_crispy_field }}
+                    </div>
+                </div>
+                
+                {% if form.instance.pk %}
+                    <div class="alert alert-info mt-3">
+                        <strong>Projet :</strong> {{ form.instance.project.name }}<br>
+                        <strong>Disponibilité actuelle :</strong> {{ form.instance.user.weekly_availability }}h/semaine
+                    </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% if form.instance.pk %}{% url 'project_detail' form.instance.project.pk %}{% else %}{% url 'project_detail' project.pk %}{% endif %}" 
+                       class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Annuler
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Inclusion du JavaScript externe -->
+<script src="{% static 'js/assignment_form.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Tâches de {{ collaborator.get_full_name }}</h2>
+    
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Tâche</th>
+                <th>Statut</th>
+                <th>Heures</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr>
+                <td>{{ task.name }}</td>
+                <td>{{ task.get_status_display }}</td>
+                <td>{{ task.estimated_hours }}h</td>
+                <td>
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i> Supprimer
+                                            </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

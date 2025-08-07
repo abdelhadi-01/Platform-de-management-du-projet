@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Planning des Ressources</h1>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Légende</h5>
+        </div>
+        <div class="card-body">
+            <div class="mb-2">
+                <span class="badge bg-success me-2">&nbsp;</span>
+                <span>Disponible (charge &lt; 80%)</span>
+            </div>
+            <div class="mb-2">
+                <span class="badge bg-warning me-2">&nbsp;</span>
+                <span>Charge élevée (80-100%)</span>
+            </div>
+            <div>
+                <span class="badge bg-danger me-2">&nbsp;</span>
+                <span>Surchargé (charge &gt; 100%)</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Rôle</th>
+                    <th>Projets</th>
+                    <th>Tâches en cours</th>
+                    <th>Heures prévues</th>
+                    <th>Heures réelles</th>
+                    <th>Disponibilité</th>
+                    <th>Taux occupation</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for data in user_data %}
+                <tr class="{% if data.is_overloaded %}table-danger{% elif data.occupation_rate > 80 %}table-warning{% else %}table-success{% endif %}">
+                    <td>{{ data.user.get_full_name|default:data.user.username }}</td>
+                    <td>{{ data.user.get_role_display }}</td>
+                    <td>
+                        {% for project in data.projects %}
+                        <span class="badge bg-primary">{{ project.name }}</span>
+                        {% endfor %}
+                    </td>
+                    <td>{{ data.task_count }}</td>
+                    <td>{{ data.total_hours|floatformat:1 }}</td>
+                    <td>{{ data.actual_hours|floatformat:1 }}</td>
+                    <td>{{ data.availability }}</td>
+                    <td>{{ data.occupation_rate }}%</td>
+                    <td>
+                        {% if data.is_overloaded %}
+                        <span class="badge bg-danger">Surchargé</span>
+                        {% elif data.occupation_rate > 80 %}
+                        <span class="badge bg-warning">Charge élevée</span>
+                        {% else %}
+                        <span class="badge bg-success">Disponible</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'user_calendar' data.user.id %}" class="btn btn-sm btn-info">
+                            Voir calendrier
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

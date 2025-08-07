@@ -1,0 +1,12 @@
+/* static/css/workload.css */
+.workload-progress-bar {
+    height: 30px;
+}
+
+.progress-bar-overloaded {
+    background-color: #dc3545; /* Rouge Bootstrap */
+}
+
+.progress-bar-normal {
+    background-color: #28a745; /* Vert Bootstrap */
+}

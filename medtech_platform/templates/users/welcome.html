@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="jumbotron text-center">
+    <h1 class="display-4">Bienvenue {{ user.username }} chez MedTech!</h1>
+    <p class="lead">Votre compte a été créé avec succès.</p>
+    <hr class="my-4">
+    <p>Un administrateur doit maintenant attribuer votre rôle avant que vous puissiez accéder à toutes les fonctionnalités.</p>
+    <p class="mt-4">
+        <a class="btn btn-primary btn-lg" href="{% url 'home' %}" role="button">Accéder à la plateforme</a>
+    </p>
+</div>
+{% endblock %}
